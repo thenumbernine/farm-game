@@ -37,7 +37,7 @@ growType
 		figs
 		tea
 		SPRITES: seed-in-ground -> tree, fruit, seed, leaf
-	
+
 	- fern = pull up immediately
 		SPRITES: fern-growing.  (spores not seeds)
 
@@ -76,12 +76,12 @@ growType
 			pineapple
 			taro
 		SPRITES: seed-in-ground -> veg, refine veg -> seed
-	
+
 	- leafs/grain/hay/wheat = grows to a veg, harvest with scythe
-		harvest via 
+		harvest via
 			- 1) reaping via scythe
 			- 2) threshing
-		ex: 
+		ex:
 			kale ... or really?
 			rice
 			wheat
@@ -112,13 +112,13 @@ local plantTypes = plantcsv.rows:mapi(function(row,i)
 	-- TODO
 	-- create the plant-obj-class and plant-fruit-class (and plant-seed-class)
 	-- ... in farmgame/plants.lua
-	-- then these would be baked into classes 
+	-- then these would be baked into classes
 	-- and not need to be set here
 
 	-- TODO plantType
 	plantType.growType = 'seeds'
 	plantType.cost = 10
-	
+
 	local colorMatrix = vec4x4f()
 		:setRotate(
 			math.random()*2*math.pi,
@@ -179,7 +179,7 @@ local plantTypes = plantcsv.rows:mapi(function(row,i)
 		plantType.shakeOnHit = true
 		plantType.tipOnDie = true
 		plantType.growDuration = Game.secondsPerWeek
-		
+
 		if i % 3 == 0 then -- math.random() < .3 then
 			plantType.fruitDuration = 4 * Game.secondsPerDay
 			-- TODO mutilpe? grafting?
@@ -206,7 +206,7 @@ local plantTypes = plantcsv.rows:mapi(function(row,i)
 	plantType.seedClass.name = plantType.name..' '..plantType.growType
 	plantType.seedClass.classname = 'farmgame.obj.seed.'..plantType.name
 
-	--[[ at this point we've filled out 
+	--[[ at this point we've filled out
 		.objClass
 		.seedClass
 		.fruitClass

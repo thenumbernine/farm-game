@@ -1,4 +1,4 @@
-[![Donate via Stripe](https://img.shields.io/badge/Donate-Stripe-green.svg)](https://buy.stripe.com/00gbJZ0OdcNs9zi288)<br>
+[![BuyMeACoffee](https://img.shields.io/badge/BuyMeA-Coffee-tan.svg)](https://buymeacoffee.com/thenumbernine)<br>
 
 ## Harvest Dwarf Stardew Moon Secret of Mana Fortress Valley: Link to the Past
 
@@ -142,14 +142,14 @@ When inventory is open, arrows navigate, and `interact with world` will drop the
 	- use GPU to do physics updates ...
 - physics
 	- heat / temperature modeling.
-		- you can use the same trick as light modelling, just a dif variable.  
+		- you can use the same trick as light modelling, just a dif variable.
 			- have an outdoor ambient temp, then have it converge to underground temp (50 F? after going down a few tiles ... then go down too many and you get to the molten core of the earth)
 		- rll, everything is a poisson solver.
 		- should i use 3d texs of chunks, or of the map as a whole?
 	- CFD/SPH fluids, water, magma, oil, acid, quicksand, poisonous gas
 		- drainage / aquifers / accumulate standing water / erosion modeling w/ landscape generation
 	- model collapsing of structures.  no more building a giant horizontal platform attached at a single point to the wall.
-		- from bottom to top ... 
+		- from bottom to top ...
 			- base layer of tiles has full support.  so does outermost layer.
 			- next layer up has full support if the layer beneath it also does
 				- if the tile from the layer under it doesn't, then we get its support % minus a penalty
@@ -197,7 +197,7 @@ When inventory is open, arrows navigate, and `interact with world` will drop the
 		- lamps:
 			- wick:
 				cotton wick
-			- fuel: 
+			- fuel:
 				veg oil (olive, sunflower, walnut, almond, sesame, flax)
 				or butter / animal fat
 				or kerosene
@@ -209,7 +209,7 @@ When inventory is open, arrows navigate, and `interact with world` will drop the
 				- or butter / animal fat ... adds to the fuel
 		- so to make that you need ...
 			- clay ... need to chisel
-			- oil ... press from plants ... 
+			- oil ... press from plants ...
 	- your own forge for making stuff.
 		- I guess you'll have to talk to Robin to build a forge.  j/k.  but it won't just be an anvil like Minecraft. You'll have to build more.
 		- or go to the guy in the town who is named Clint.
