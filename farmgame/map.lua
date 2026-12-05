@@ -72,10 +72,10 @@ typedef struct {
 }))
 assert.eq(ffi.sizeof'voxel_t', ffi.sizeof'voxel_basebits_t')
 assert.eq(ffi.sizeof'lumvox_t', 4)
-assert.le(#Voxel.types, bit.lshift(1,typeBitSize))	-- make sure our # types can fit
-assert.le(#Voxel.shapes, bit.lshift(1,shapeBitSize))	-- make sure our # shapes can fit
+assert.le(#Voxel.types, (1 << typeBitSize))	-- make sure our # types can fit
+assert.le(#Voxel.shapes, (1 << shapeBitSize))	-- make sure our # shapes can fit
 for _,tileType in ipairs(Voxel.types) do
-	assert.le(#tileType.texrects, bit.lshift(1, texBitSize))	-- make sure all our textures per voxel type can fit
+	assert.le(#tileType.texrects, (1 << texBitSize))	-- make sure all our textures per voxel type can fit
 end
 
 local voxel_t = ffi.metatype('voxel_t', {
@@ -178,7 +178,7 @@ local Chunk = class()
 
 -- static member
 Chunk.bitsize = vec3i(5, 5, 5)
-Chunk.size = Chunk.bitsize:map(function(x) return bit.lshift(1, x) end)
+Chunk.size = Chunk.bitsize:map(function(x) return 1 << x end)
 Chunk.bitmask = Chunk.size - 1
 Chunk.volume = Chunk.size:volume()	-- same as 1 << bitsize:sum() (if i had a :sum() function...)
 
@@ -315,11 +315,11 @@ function Chunk:buildDrawArrays()
 	local atlasDy = 1/tonumber(app.spriteAtlasTex.height)
 	local index = 0
 	for dk=0,self.size.z-1 do
-		local k = bit.bor(dk, bit.lshift(self.pos.z, self.bitsize.z))
+		local k = dk | (self.pos.z << self.bitsize.z)
 		for dj=0,self.size.y-1 do
-			local j = bit.bor(dj, bit.lshift(self.pos.y, self.bitsize.y))
+			local j = dj | (self.pos.y << self.bitsize.y)
 			for di=0,self.size.x-1 do
-				local i = bit.bor(di, bit.lshift(self.pos.x, self.bitsize.x))
+				local i = di | (self.pos.x << self.bitsize.x)
 				local voxel = self.v[index]
 				local voxelTypeIndex = voxel.type
 				if voxelTypeIndex > 0 then	-- skip empty
@@ -553,9 +553,9 @@ function Chunk:calcSunAngles()
 	-- now that we have all altitudes, check sun light
 	-- TODO a better lighting model, but meh lazy
 	for j=0,self.size.y-1 do
-		local y = j + bit.lshift(self.pos.y, self.bitsize.y)
+		local y = j + self.pos.y << self.bitsize.y
 		for i=0,self.size.x-1 do
-			local x = i + bit.lshift(self.pos.x, self.bitsize.x)
+			local x = i + self.pos.x << self.bitsize.x
 			local surface = self.surface + (i + self.size.x * j)
 --DEBUG:print(i,j ,surface.lumAlt)
 			local alt = surface.lumAlt
@@ -564,8 +564,8 @@ function Chunk:calcSunAngles()
 			for x2=0,map.size.x-1 do
 				if x2 ~= x then
 					local dx = x2 - x
-					local ci2 = bit.rshift(x2, self.bitsize.x)
-					local di2 = bit.band(x2, self.bitmask.x)
+					local ci2 = x2 >> self.bitsize.x
+					local di2 = x2 & self.bitmask.x
 					local chunk2 = map.chunks[ci2 + map.sizeInChunks.x * (self.pos.y + map.sizeInChunks.y * (map.sizeInChunks.z-1))]
 					assert(chunk2)
 					local alt2 = chunk2.surface[di2 + self.size.x * j].lumAlt
@@ -733,12 +733,12 @@ function Map:buildDrawArrays(
 	minx, miny, minz,
 	maxx, maxy, maxz
 )
-	minx = bit.rshift(minx, Chunk.bitsize.x)
-	miny = bit.rshift(miny, Chunk.bitsize.y)
-	minz = bit.rshift(minz, Chunk.bitsize.z)
-	maxx = bit.rshift(maxx, Chunk.bitsize.x)
-	maxy = bit.rshift(maxy, Chunk.bitsize.y)
-	maxz = bit.rshift(maxz, Chunk.bitsize.z)
+	minx = minx >> Chunk.bitsize.x
+	miny = miny >> Chunk.bitsize.y
+	minz = minz >> Chunk.bitsize.z
+	maxx = maxx >> Chunk.bitsize.x
+	maxy = maxy >> Chunk.bitsize.y
+	maxz = maxz >> Chunk.bitsize.z
 
 	for cz=minz,maxz do
 		for cy=miny,maxy do
@@ -833,15 +833,15 @@ function Map:getTile(i,j,k)
 	then
 		return
 	end
-	local cx = bit.rshift(i, Chunk.bitsize.x)
-	local cy = bit.rshift(j, Chunk.bitsize.y)
-	local cz = bit.rshift(k, Chunk.bitsize.z)
-	local dx = bit.band(i, Chunk.bitmask.x)
-	local dy = bit.band(j, Chunk.bitmask.y)
-	local dz = bit.band(k, Chunk.bitmask.z)
+	local cx = i >> Chunk.bitsize.x
+	local cy = j >> Chunk.bitsize.y
+	local cz = k >> Chunk.bitsize.z
+	local dx = i & Chunk.bitmask.x
+	local dy = j & Chunk.bitmask.y
+	local dz = k & Chunk.bitmask.z
 	local chunkIndex = ravelIndex3D(cx, cy, cz, self.sizeInChunks)
 	local chunk = self.chunks[chunkIndex]
-	local index = bit.bor(dx, bit.lshift(bit.bor(dy, bit.lshift(dz, Chunk.bitsize.y)), Chunk.bitsize.x))
+	local index = dx | ((dy | (dz << Chunk.bitsize.y)) << Chunk.bitsize.x)
 	return chunk.v + index
 end
 
@@ -851,13 +851,13 @@ function Map:getSurface(i,j)
 	then
 		return
 	end
-	local cx = bit.rshift(i, Chunk.bitsize.x)
-	local cy = bit.rshift(j, Chunk.bitsize.y)
-	local dx = bit.band(i, Chunk.bitmask.x)
-	local dy = bit.band(j, Chunk.bitmask.y)
+	local cx = i >> Chunk.bitsize.x
+	local cy = j >> Chunk.bitsize.y
+	local dx = i & Chunk.bitmask.x
+	local dy = j & Chunk.bitmask.y
 	local chunkIndex = ravelIndex2D(cx, cy, self.sizeInChunks.x)
 	local chunk = self.chunks[chunkIndex]
-	local index = bit.bor(dx, bit.lshift(dy, Chunk.bitsize.x))
+	local index = dx | (dy << Chunk.bitsize.x)
 	return chunk.surface + index
 
 end
@@ -1261,15 +1261,15 @@ function Map:updateLight_lumTex(
 --DEBUG:print('lum after clamp', lum)
 					end
 --DEBUG:print('updateLightOnMove',x,y,z,lum)
-					local cx = bit.rshift(x, Chunk.bitsize.x)
-					local cy = bit.rshift(y, Chunk.bitsize.y)
-					local cz = bit.rshift(z, Chunk.bitsize.z)
-					local dx = bit.band(x, Chunk.bitmask.x)
-					local dy = bit.band(y, Chunk.bitmask.y)
-					local dz = bit.band(z, Chunk.bitmask.z)
+					local cx = x >> Chunk.bitsize.x
+					local cy = y >> Chunk.bitsize.y
+					local cz = z >> Chunk.bitsize.z
+					local dx = x & Chunk.bitmask.x
+					local dy = y & Chunk.bitmask.y
+					local dz = z & Chunk.bitmask.z
 					local chunkIndex = ravelIndex3D(cx, cy, cz, self.sizeInChunks)
 					local chunk = self.chunks[chunkIndex]
-					--local index = bit.bor(dx, bit.lshift(bit.bor(dy, bit.lshift(dz, Chunk.bitsize.y)), Chunk.bitsize.x))
+					--local index = dx | ((dy | (dz << Chunk.bitsize.y)) << Chunk.bitsize.x)
 					if chunk ~= lastChunk then
 						if lastChunk then
 							lastChunk.lumTex:unbind()
@@ -1477,7 +1477,7 @@ function Map:getSaveData()
 					-- which makes the .lua file incompatible with non-luajit versions
 					return tostring(x)
 					-- how else?
-					-- I could split it into a "bit.bor(lo, bit.lshift(hi,32))"
+					-- I could split it into a "lo | (hi << 32)"
 					-- or I could just serialize it as string ...
 				end
 				-- vec*

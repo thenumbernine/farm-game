@@ -38,8 +38,8 @@ local vectorbase = require 'stl.vector-lua'
 function vectorbase:resize(newsize)
 	newsize = tonumber(newsize)
 	if newsize > self.capacity then
-		local newcap = newsize + bit.rshift(newsize, 1)
-		newcap = bit.lshift(bit.rshift(newcap, 5) + 1, 5)
+		local newcap = newsize + (newsize >> 1)
+		newcap = ((newcap >> 5) + 1) << 5
 --print('resizing from', self.capacity, 'to', newcap)
 		self:reserve(newcap)
 	end

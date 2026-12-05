@@ -47,11 +47,11 @@ end
 -- dialog prompt
 function Player:dialogPrompt(msg, title)
 	self.gamePrompt = function()
-		ig.igBegin(title..'###PlayerWindow', nil, bit.bor(
-			ig.ImGuiWindowFlags_NoMove,
-			ig.ImGuiWindowFlags_NoResize,
-			ig.ImGuiWindowFlags_NoCollapse
-		))
+		ig.igBegin(title..'###PlayerWindow', nil,
+			ig.ImGuiWindowFlags_NoMove
+			| ig.ImGuiWindowFlags_NoResize
+			| ig.ImGuiWindowFlags_NoCollapse
+		)
 		ig.igText(msg)
 		if ig.igButton'Ok###PlayerWindowOk' then
 			self.gamePrompt = nil
@@ -87,11 +87,11 @@ function Player:storePrompt(options)
 
 		local size = ig.igGetMainViewport().WorkSize
 		ig.igSetNextWindowPos(ig.ImVec2(size.x/2, 0), ig.ImGuiCond_Appearing, ig.ImVec2(.5, 0));
-		ig.igBegin('Store Guy', nil, bit.bor(
-			ig.ImGuiWindowFlags_NoMove,
-			ig.ImGuiWindowFlags_NoResize,
-			ig.ImGuiWindowFlags_NoCollapse
-		))
+		ig.igBegin('Store Guy', nil,
+			ig.ImGuiWindowFlags_NoMove
+			| ig.ImGuiWindowFlags_NoResize
+			| ig.ImGuiWindowFlags_NoCollapse
+		)
 		ig.igSetWindowFontScale(.5)
 
 		ig.igText"want to buy something?"
@@ -128,11 +128,11 @@ function Player:craftPrompt(craftOptions)
 	self.gamePrompt = function()
 		local size = ig.igGetMainViewport().WorkSize
 		ig.igSetNextWindowPos(ig.ImVec2(size.x/2, 0), ig.ImGuiCond_Appearing, ig.ImVec2(.5, 0));
-		ig.igBegin('Crafting', nil, bit.bor(
-			ig.ImGuiWindowFlags_NoMove,
-			--ig.ImGuiWindowFlags_NoResize,
-			ig.ImGuiWindowFlags_NoCollapse
-		))
+		ig.igBegin('Crafting', nil,
+			ig.ImGuiWindowFlags_NoMove
+			--| ig.ImGuiWindowFlags_NoResize
+			| ig.ImGuiWindowFlags_NoCollapse
+		)
 		ig.igSetWindowFontScale(.5)
 
 		if ig.igButton'Ok###Ok2' then

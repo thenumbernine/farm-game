@@ -14,14 +14,14 @@ function PlayingMenu:updateGUI()
 	-- [[
 	ig.igSetNextWindowPos(ig.ImVec2(0, 0), 0, ig.ImVec2())
 	ig.igSetNextWindowSize(ig.ImVec2(-1, -1), 0)
-	ig.igBegin('X', nil, bit.bor(
-		ig.ImGuiWindowFlags_NoMove,
-		ig.ImGuiWindowFlags_NoResize,
-		ig.ImGuiWindowFlags_NoCollapse,
-		ig.ImGuiWindowFlags_NoDecoration,
-		ig.ImGuiWindowFlags_NoBackground,
-		ig.ImGuiWindowFlags_NoNav		-- because nav = igio can-capture = tells gameapp sdl events not to capture
-	))
+	ig.igBegin('X', nil,
+		ig.ImGuiWindowFlags_NoMove
+		| ig.ImGuiWindowFlags_NoResize
+		| ig.ImGuiWindowFlags_NoCollapse
+		| ig.ImGuiWindowFlags_NoDecoration
+		| ig.ImGuiWindowFlags_NoBackground
+		| ig.ImGuiWindowFlags_NoNav		-- because nav = igio can-capture = tells gameapp sdl events not to capture
+	)
 	ig.igSetWindowFontScale(.5)
 
 	ig.igText('$'..appPlayer.money)
@@ -55,13 +55,11 @@ function PlayingMenu:updateGUI()
 		igio[0].FontGlobalScale = 1
 		--]]
 		ig.luatableBegin('Console', self, 'consoleOpen',
-			bit.bor(
-				ig.ImGuiWindowFlags_NoTitleBar,
-				ig.ImGuiWindowFlags_NoCollapse,
-				ig.ImGuiWindowFlags_NoNav
-				--ig.ImGuiWindowFlags_NoBackground,
-				--ig.ImGuiWindowFlags_Tooltip
-			)
+			ig.ImGuiWindowFlags_NoTitleBar
+			| ig.ImGuiWindowFlags_NoCollapse
+			| ig.ImGuiWindowFlags_NoNav
+			--| ig.ImGuiWindowFlags_NoBackground
+			--| ig.ImGuiWindowFlags_Tooltip
 		)
 		if not ig.igIsAnyItemActive() then
 			ig.igSetKeyboardFocusHere(0)
@@ -156,17 +154,17 @@ function PlayingMenu:updateGUI()
 			-- TODO maybe instead, use igSetCursorPos and use a full-sized no-background window?
 			ig.igSetNextWindowPos(ig.ImVec2(x,y), 0, ig.ImVec2())
 			ig.igSetNextWindowSize(ig.ImVec2(bw, bh), 0)
-			ig.igBegin('inventory '..i, nil, bit.bor(
-				ig.ImGuiWindowFlags_NoTitleBar,
-				ig.ImGuiWindowFlags_NoResize,
-				ig.ImGuiWindowFlags_NoScrollbar,
-				ig.ImGuiWindowFlags_NoCollapse,
+			ig.igBegin('inventory '..i, nil,
+				ig.ImGuiWindowFlags_NoTitleBar
+				| ig.ImGuiWindowFlags_NoResize
+				| ig.ImGuiWindowFlags_NoScrollbar
+				| ig.ImGuiWindowFlags_NoCollapse
 
-				ig.ImGuiWindowFlags_NoBackground,
-				ig.ImGuiWindowFlags_Tooltip,
+				| ig.ImGuiWindowFlags_NoBackground
+				| ig.ImGuiWindowFlags_Tooltip
 
-				ig.ImGuiWindowFlags_NoNav	-- nav is bad for my app capturing sdl input
-			))
+				| ig.ImGuiWindowFlags_NoNav	-- nav is bad for my app capturing sdl input
+			)
 			ig.igSetWindowFontScale(.5)
 			if selected then
 				ig.igPushStyleVar_Float(ig.ImGuiStyleVar_FrameBorderSize, 1)

@@ -194,7 +194,7 @@ function Unit:update(dt)
 			-- self.vel.z = self.vel.z - 10
 			if self.inWater then
 				self.vel.z = self.vel.z + self.swimUpVel
-			elseif bit.band(self.collideFlags, sides.flags.zm) ~= 0 then
+			elseif self.collideFlags & sides.flags.zm ~= 0 then
 				self.vel.z = self.vel.z + self.jumpVel
 			end
 		end

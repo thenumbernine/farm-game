@@ -382,14 +382,14 @@ function Obj:update(dt)
 		-- and if that movement
 		if self.walking
 		-- ... and we're on ground
-		and 0 ~= bit.band(self.collideFlags, sides.flags.zm)
+		and 0 ~= self.collideFlags & sides.flags.zm
 		-- ... and touching a wall
-		and 0 ~= bit.band(self.collideFlags, bit.bor(
-			sides.flags.xm,
-			sides.flags.ym,
-			sides.flags.xp,
+		and 0 ~= self.collideFlags & (
+			sides.flags.xm |
+			sides.flags.ym |
+			sides.flags.xp |
 			sides.flags.yp
-		))
+		)
 		then
 			self.oldvel.z = 0
 			local oldold = self.oldpos:clone()
@@ -451,7 +451,7 @@ function Obj:update(dt)
 	end
 
 	if self.useGravity
-	and 0 == bit.band(self.collideFlags, sides.flags.zm)
+	and 0 == self.collideFlags & sides.flags.zm
 	then
 		local gravity = self.gravity
 		if self.inWater then
@@ -516,7 +516,7 @@ function Obj:move(vel, dt, dontPush)
 --print('b', self.pos)
 							local collided = push(self.pos, self.bbox.min, self.bbox.max, omin, omax, vel, dontPush)
 --print('c', self.pos, collided)
-							self.collideFlags = bit.bor(self.collideFlags, collided)
+							self.collideFlags = self.collideFlags | collided
 						end
 					end
 					local objs = map.objsPerTileIndex[voxelIndex]
@@ -535,7 +535,7 @@ function Obj:move(vel, dt, dontPush)
 --print('d', self.pos)
 									local collided = push(self.pos, self.bbox.min, self.bbox.max, obj.pos + obj.bbox.min, obj.pos + obj.bbox.max, vel, dontPush or self.itemTouch or obj.itemTouch)
 --print('e', self.pos, collided)
-									self.collideFlags = bit.bor(self.collideFlags, collided)
+									self.collideFlags = self.collideFlags | collided
 									if collided ~= 0 then
 										-- TODO set obj.collideFlags also?
 										if not self.removeFlag

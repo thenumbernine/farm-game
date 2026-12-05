@@ -906,7 +906,7 @@ function App:updateGame()
 					* quatd():fromAngleAxis(1, 0, 0, math.deg(self.viewPitch))
 	self.view.pos = self.view.angle:zAxis() * (self.view.pos - self.view.orbit):length() + self.view.orbit
 
-	gl.glClear(bit.bor(gl.GL_COLOR_BUFFER_BIT, gl.GL_DEPTH_BUFFER_BIT))
+	gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
 
 	--[[ not in gles ... needs to be coded into the shaders.
 	gl.glEnable(gl.GL_ALPHA_TEST)
@@ -973,7 +973,7 @@ function App:event(event)
 	local canHandleMouse = not ig.igGetIO()[0].WantCaptureMouse
 	if event[0].type == sdl.SDL_EVENT_MOUSE_MOTION then
 		if canHandleMouse
-		and bit.band(event[0].motion.state, 1) == 1
+		and event[0].motion.state & 1 == 1
 		then
 			local dx = event[0].motion.xrel
 			self.viewYaw = self.viewYaw + math.rad(dx)

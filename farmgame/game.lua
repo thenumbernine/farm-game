@@ -20,9 +20,9 @@ local Voxel = require 'farmgame.voxel'
 
 local function hexcolor(i)
 	return
-		bit.band(0xff, bit.rshift(i,16))/255,
-		bit.band(0xff, bit.rshift(i,8))/255,
-		bit.band(0xff, i)/255,
+		(0xff & (i >> 16)) / 255,
+		(0xff & (i >> 8)) / 255,
+		(0xff & i) / 255,
 		1
 end
 
@@ -117,20 +117,20 @@ TODO how to handle multiple maps with objects-in-map ...
 		-- TODO run the simplex noise at 1/2 the resolution
 		-- then for the surface tiles, pick the appropriate sloped tile (and rotate it to match the sub-voxel isosurface)
 		local blockBits = 3
-		local blockSize = bit.lshift(1, blockBits)
-		local half = bit.rshift(map.size.z, 1)
+		local blockSize = 1 << blockBits
+		local half = map.size.z >> 1
 		--local step = vec3i(1, map.size.x, map.size.x * map.size.y)
 		--local ijk = vec3i()
 		local xyz = vec3f()
 		for k=0,map.size.z-1 do
 			--ijk.z = k
-			xyz.z = (k - bit.rshift(map.size.z,1)) / blockSize	-- z=0 <=> midpoint
+			xyz.z = (k - (map.size.z >> 1)) / blockSize	-- z=0 <=> midpoint
 			for j=0,map.size.y-1 do
 				--ijk.y = j
-				xyz.y = (j - bit.rshift(map.size.y,1))  / blockSize
+				xyz.y = (j - (map.size.y >> 1))  / blockSize
 				for i=0,map.size.x-1 do
 					--ijk.x = i
-					xyz.x = (i - bit.rshift(map.size.x,1)) / blockSize
+					xyz.x = (i - (map.size.x >> 1)) / blockSize
 					-- noise range should be between [-1,1] (with gradients bound to [-1,1] as well)
 					local c = noise2d(xyz.x, xyz.y)
 					-- map to [0,1]
@@ -316,17 +316,17 @@ function makeTownMap(game)
 
 	-- simplex noise resolution
 	local blockBits = 3
-	local blockSize = bit.lshift(1, blockBits)
-	local half = bit.rshift(map.size.z, 1)
+	local blockSize = 1 << blockBits
+	local half = map.size.z >> 1
 	local xyz = vec3f()
 	local ij = vec2f()
 	for k=0,map.size.z-1 do
-		xyz.z = (k - bit.rshift(map.size.z,1)) / blockSize	-- z=0 <=> midpoint
+		xyz.z = (k - (map.size.z >> 1)) / blockSize	-- z=0 <=> midpoint
 		for j=0,map.size.y-1 do
-			xyz.y = (j - bit.rshift(map.size.y,1))  / blockSize
+			xyz.y = (j - (map.size.y >> 1))  / blockSize
 			ij.y = j
 			for i=0,map.size.x-1 do
-				xyz.x = (i - bit.rshift(map.size.x,1)) / blockSize
+				xyz.x = (i - (map.size.x >> 1)) / blockSize
 				ij.x = i
 				-- noise range should be between [-1,1] (with gradients bound to [-1,1] as well)
 				local c = noise2d(xyz.x, xyz.y)
@@ -612,8 +612,8 @@ print"WARNING - player wasn't found in the save file"
 		local vec2i = require 'vec-ffi.vec2i'
 		local map = assert(self.maps[1])
 		local playerPos2D = vec2i(
-			bit.rshift(map.size.x, 1),
-			bit.rshift(map.size.y, 1))
+			map.size.x >> 1,
+			map.size.y >> 1)
 		local surf = map:getSurface(playerPos2D:unpack())
 		local playerPos = vec3f(
 				playerPos2D.x+.5,
